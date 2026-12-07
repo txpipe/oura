@@ -17,16 +17,31 @@ on every change to `main`.
 | 12 | Conway body under a version 12 header | current Pallas release |
 | 12 | Dijkstra | Pallas pre-release only |
 
+## Choosing a release for a hard fork
+
+If you run [Oura 2.3.0](https://github.com/txpipe/oura/releases/tag/v2.3.0), you
+don't need to rebuild it to read blocks after any of these upgrades. The table links
+to a node release that supports each fork. The
+[Oura tests](https://github.com/txpipe/oura/blob/v2.3.0/tests/protocol_compat.rs)
+run recorded blocks through all three filters without connecting to a live node.
+
+| Transition | Protocol version | Era | `cardano-node` release | Tested Oura release |
+|---|---|---|---|---|
+| Chang | 9 | Conway | [9.1.0](https://github.com/IntersectMBO/cardano-node/releases/tag/9.1.0) | 2.3.0 |
+| Plomin | 10 | Conway | [10.1.4](https://github.com/IntersectMBO/cardano-node/releases/tag/10.1.4) | 2.3.0 |
+| Protocol 11 upgrade | 11 | Conway | [11.0.1](https://github.com/IntersectMBO/cardano-node/releases/tag/11.0.1) | 2.3.0 |
+
+If your pipeline uses the era in `LegacyV1` block events, 2.3.0 is the first Oura v2
+release that [reports Conway](https://github.com/txpipe/oura/pull/963). Earlier v2
+releases report `Unknown` for Conway blocks they can read. If you only use `ParseCbor`
+or `SplitBlock`, an older build may already work. Check it against the
+[sample blocks](https://github.com/txpipe/oura/tree/v2.3.0/tests/protocol) before the fork.
+
 ## Dijkstra
 
-Released Oura binaries can't read Dijkstra blocks yet, because that needs a stable Pallas release
-with Dijkstra support. A separate CI job runs the Dijkstra cases against the Pallas pre-release.
-Those cases use blocks from the Musashi testnet.
+The [Musashi testnet fixtures](https://github.com/txpipe/oura/blob/main/tests/protocol/README.md)
+include two blocks with version 12 in the header. Oura 2.3.0 can read the Conway block
+before the fork. It cannot read the Dijkstra block after the fork.
 
-In the `LegacyV1` schema, Dijkstra blocks report their era as `Unknown` for now.
-
-## Upgrading around a hard fork
-
-When a new era goes live, a build without support for it fails on the first block of that era
-and needs an upgrade. Check this page and the
-[release notes](https://github.com/txpipe/oura/releases) before the fork.
+A separate CI job tests Dijkstra with a Pallas pre-release. In the `LegacyV1` schema,
+those blocks report their era as `Unknown` for now.
