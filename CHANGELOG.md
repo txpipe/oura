@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file.
 - *(kafka)* Accept the correctly spelled partitioning key (#961)
 - *(legacy_v1)* Report the Conway era on block events (#963)
 
+### 💼 Other
+
+- V2.3.0
+
 ### 📚 Documentation
 
 - Add a guide to integrating Oura (#966)
