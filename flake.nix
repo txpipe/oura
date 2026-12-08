@@ -25,7 +25,7 @@
           rustc = rustToolchain;
         };
       in {
-        packages.oura = pkgs.rustPlatform.buildRustPackage {
+        packages.oura = rustPlatform.buildRustPackage {
           name = "oura";
           src = self;
           cargoLock = {
