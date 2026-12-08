@@ -4502,18 +4502,18 @@ dependencies = [
 
 [[package]]
 name = "pallas"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca89916e320789410a2735c967acf87f2d6cd8417d76b65a16a0a03037830582"
+checksum = "c93f8328ad96e2bea44136b50e0e7a444022b069018789207cd683fe52e69b56"
 dependencies = [
- "pallas-addresses 1.5.1",
- "pallas-codec 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-codec 1.5.2",
  "pallas-configs",
- "pallas-crypto 1.5.1",
+ "pallas-crypto 1.5.2",
  "pallas-hardano",
- "pallas-network 1.5.1",
- "pallas-primitives 1.5.1",
- "pallas-traverse 1.5.1",
+ "pallas-network 1.5.2",
+ "pallas-primitives 1.5.2",
+ "pallas-traverse 1.5.2",
  "pallas-txbuilder",
  "pallas-utxorpc",
  "pallas-validate",
@@ -4537,17 +4537,17 @@ dependencies = [
 
 [[package]]
 name = "pallas-addresses"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94c60e9538d367c32a77826aed31af84647ae9e4399484806679d6ca4123db18"
+checksum = "dfb02a8fb2a6054a5c0286a06559687b6ffc4b66c27fad66f9d005449ecf73db"
 dependencies = [
  "base58",
  "bech32 0.11.1",
  "crc",
  "cryptoxide",
  "hex",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
  "thiserror 2.0.18",
 ]
 
@@ -4565,9 +4565,9 @@ dependencies = [
 
 [[package]]
 name = "pallas-codec"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dff4596f8f420d9a9a909df4241f95094e8dcdc971ec5e022ce2b926a897f409"
+checksum = "b2c4e286ebe14adb117b7d9759378dae48f09df0771a5f22a6043a4fab42632a"
 dependencies = [
  "hex",
  "minicbor 0.26.5",
@@ -4577,15 +4577,15 @@ dependencies = [
 
 [[package]]
 name = "pallas-configs"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f764250dd5e6df1c24971a946ff0b8dbf713c05940f80e72ed8625649fd803b"
+checksum = "49c9ae918dc198490653e7500e676f50ad7f01cd5106dce8d0a8bd83d5f4c006"
 dependencies = [
  "base64 0.22.1",
  "num-rational",
- "pallas-addresses 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-primitives 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-primitives 1.5.2",
  "serde",
  "serde_json",
  "serde_with 3.14.0",
@@ -4608,14 +4608,14 @@ dependencies = [
 
 [[package]]
 name = "pallas-crypto"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "463773f784cf4b3d7b0567a8c1eb6f9b3b8d8cf5ae40735a3e3859c03f9f66d0"
+checksum = "b689c575aeaead17982be274c081ca27c9fea8975cfd7adbb8a78d6a8d07f32b"
 dependencies = [
  "cryptoxide",
  "ed25519-dalek",
  "hex",
- "pallas-codec 1.5.1",
+ "pallas-codec 1.5.2",
  "rand_core 0.10.1",
  "serde",
  "thiserror 2.0.18",
@@ -4623,17 +4623,17 @@ dependencies = [
 
 [[package]]
 name = "pallas-hardano"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50e84be19ef64d5e135389b73fee7fd644070f8cd840e1cb6a150dfa4a6ad46b"
+checksum = "22651ff50d2b8d8dd5669f9ba1d572c8edac91b72fe96587131bafab57db56e9"
 dependencies = [
  "binary-layout",
  "hex",
- "pallas-addresses 1.5.1",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-network 1.5.1",
- "pallas-traverse 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-network 1.5.2",
+ "pallas-traverse 1.5.2",
  "serde",
  "serde_json",
  "serde_with 3.14.0",
@@ -4662,15 +4662,15 @@ dependencies = [
 
 [[package]]
 name = "pallas-network"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "474acda87227c18c32b84ea0f74c11a84fcbac66af7a052ec2380a5b117d0ed5"
+checksum = "c3aca37c20ef8708e37822c5d685f18a4bfbd707340f35ba617c342e15ca1d37"
 dependencies = [
  "byteorder",
  "hex",
  "itertools 0.14.0",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
  "rand 0.10.1",
  "socket2 0.6.4",
  "thiserror 2.0.18",
@@ -4696,13 +4696,14 @@ dependencies = [
 
 [[package]]
 name = "pallas-primitives"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1da79178a7c389fa39c33472ee15343beef2c1dc8067d3c84a5b0f669d46bb0"
+checksum = "ab8ceb29fa0b5ab054bfbb57273aeea6e18d7f360bc171b4d234036c87d882ce"
 dependencies = [
  "hex",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
+ "num-bigint",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
  "serde",
  "serde_json",
 ]
@@ -4726,16 +4727,16 @@ dependencies = [
 
 [[package]]
 name = "pallas-traverse"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d628fd962e833d235e8372c407851049b39d5c2819ab21a7a59bc210bcd9e999"
+checksum = "bd954249a555256bd2dea66e52e971fb938273140995ecda33cedb854ddbe8b0"
 dependencies = [
  "hex",
  "itertools 0.14.0",
- "pallas-addresses 1.5.1",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-primitives 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-primitives 1.5.2",
  "paste",
  "serde",
  "thiserror 2.0.18",
@@ -4743,16 +4744,16 @@ dependencies = [
 
 [[package]]
 name = "pallas-txbuilder"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "18bbbd3c52b14bc2804ed45ba04e9695e868293800490175eb5f1c97be269638"
+checksum = "e3d3d8f182ee4ddb6f6437fe20e34c205c1acd50ee8ca038a36eddb2eec1def4"
 dependencies = [
  "hex",
- "pallas-addresses 1.5.1",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-primitives 1.5.1",
- "pallas-traverse 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-primitives 1.5.2",
+ "pallas-traverse 1.5.2",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
@@ -4760,14 +4761,14 @@ dependencies = [
 
 [[package]]
 name = "pallas-utxorpc"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e11865ca72deb25ba57490b8ca402104de51fdffdaec3320e28a9edb9ef29e6"
+checksum = "a53058b5ac8510a3dbedaebd3ccc85d7169fca9db39c14dccb6a5f8ed5fa6eb5"
 dependencies = [
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-primitives 1.5.1",
- "pallas-traverse 1.5.1",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-primitives 1.5.2",
+ "pallas-traverse 1.5.2",
  "pallas-validate",
  "prost-types",
  "utxorpc-spec",
@@ -4775,18 +4776,18 @@ dependencies = [
 
 [[package]]
 name = "pallas-validate"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c908a3978b9e9953cbe9f4fd192a6fb7c2bcaa1f5214dabbeb30865983a1934"
+checksum = "40284312685aabf60f813049b9f0709bfb298b1e50c6395b9e8c0b31c55d7d17"
 dependencies = [
  "chrono",
  "hex",
  "itertools 0.14.0",
- "pallas-addresses 1.5.1",
- "pallas-codec 1.5.1",
- "pallas-crypto 1.5.1",
- "pallas-primitives 1.5.1",
- "pallas-traverse 1.5.1",
+ "pallas-addresses 1.5.2",
+ "pallas-codec 1.5.2",
+ "pallas-crypto 1.5.2",
+ "pallas-primitives 1.5.2",
+ "pallas-traverse 1.5.2",
  "serde",
  "thiserror 2.0.18",
  "tracing",
