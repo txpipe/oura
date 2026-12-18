@@ -34,7 +34,6 @@ pub fn run(args: &Args) -> Result<(), Error> {
         filters: None,
         sink,
         intersect: IntersectConfig::Tip,
-        finalize: None,
         chain: None,
         retries: None,
         cursor: None,
@@ -46,8 +45,6 @@ pub fn run(args: &Args) -> Result<(), Error> {
     daemon.block();
 
     info!("oura is stopping");
-
-    daemon.teardown();
 
     Ok(())
 }

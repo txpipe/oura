@@ -1,10 +1,10 @@
-use clap::{Parser, ValueEnum};
 use crate::{
     daemon::{run_daemon, ConfigRoot},
     filters,
     framework::{cardano, Chain, Error, IntersectConfig},
     sinks, sources,
 };
+use clap::{Parser, ValueEnum};
 use tracing::{info, Level};
 use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
@@ -46,7 +46,6 @@ pub fn run(args: &Args) -> Result<(), Error> {
         filters: Some(vec![filter]),
         sink,
         intersect,
-        finalize: None,
         chain: Some(chain),
         retries: None,
         cursor: None,
@@ -58,8 +57,6 @@ pub fn run(args: &Args) -> Result<(), Error> {
     daemon.block();
 
     info!("oura is stopping");
-
-    daemon.teardown();
 
     Ok(())
 }

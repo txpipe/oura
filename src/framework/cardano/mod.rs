@@ -10,20 +10,15 @@ pub use pallas::ledger::traverse::wellknown::GenesisValues;
 
 pub mod legacy_v1;
 
-#[derive(Deserialize, Clone)]
+#[derive(Deserialize, Clone, Default)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum ChainConfig {
+    #[default]
     Mainnet,
     Testnet,
     PreProd,
     Preview,
     Custom(GenesisValues),
-}
-
-impl Default for ChainConfig {
-    fn default() -> Self {
-        Self::Mainnet
-    }
 }
 
 impl From<ChainConfig> for GenesisValues {

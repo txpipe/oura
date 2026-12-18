@@ -1,7 +1,7 @@
-use std::time::Duration;
-use tokio::time::sleep;
 use gasket::framework::*;
 use serde::Deserialize;
+use std::time::Duration;
+use tokio::time::sleep;
 use tracing::{debug, info};
 
 use subxt::{backend::StreamOf, blocks::Block, OnlineClient, SubstrateConfig};
@@ -21,10 +21,12 @@ impl gasket::framework::Worker<Stage> for Worker {
     async fn bootstrap(stage: &Stage) -> Result<Self, WorkerError> {
         debug!("connecting");
 
-        let api = OnlineClient::<SubstrateConfig>::from_url(&stage.config.url).await.map_err(|e| {
-            debug!("Failed to connect to Substrate node: {}", e);
-            WorkerError::Panic
-        })?;
+        let api = OnlineClient::<SubstrateConfig>::from_url(&stage.config.url)
+            .await
+            .map_err(|e| {
+                debug!("Failed to connect to Substrate node: {}", e);
+                WorkerError::Panic
+            })?;
 
         let subscription = api.blocks().subscribe_best().await.map_err(|e| {
             debug!("Failed to subscribe to new blocks: {}", e);
@@ -49,10 +51,10 @@ impl gasket::framework::Worker<Stage> for Worker {
 
     async fn execute(&mut self, block: &SubxtBlock, stage: &mut Stage) -> Result<(), WorkerError> {
         debug!("processing substrate block");
-        
+
         let block_number = block.number().into();
         let block_hash = block.hash();
-        
+
         info!("new block #{}: {:?}", block_number, block_hash);
 
         // Extract header information
@@ -64,17 +66,17 @@ impl gasket::framework::Worker<Stage> for Worker {
         // Parse extrinsics with detailed information
         let extrinsics_result = block.extrinsics().await.or_retry()?;
         let mut parsed_extrinsics = Vec::new();
-        
+
         for (index, extrinsic) in extrinsics_result.iter().enumerate() {
             let ext_hash = format!("{:?}", extrinsic.hash());
             let ext_bytes = extrinsic.bytes();
-            
+
             // Extract signature info (if signed)
             let signature_info = match (extrinsic.address_bytes(), extrinsic.signature_bytes()) {
                 (Some(addr), Some(sig)) => {
                     let address = hex::encode(addr);
                     let signature = hex::encode(sig);
-                    
+
                     Some(substrate::SignatureInfo {
                         address,
                         signature,
@@ -83,7 +85,7 @@ impl gasket::framework::Worker<Stage> for Worker {
                 }
                 _ => None,
             };
-            
+
             parsed_extrinsics.push(substrate::Extrinsic {
                 index: index as u32,
                 hash: ext_hash,
@@ -107,20 +109,21 @@ impl gasket::framework::Worker<Stage> for Worker {
             extrinsics_count,
         };
 
-        info!("block #{} parsed with {} extrinsics", block_number, extrinsics_count);
+        info!(
+            "block #{} parsed with {} extrinsics",
+            block_number, extrinsics_count
+        );
 
         // Create the point for this block
-        let point = pallas::network::miniprotocols::Point::Specific(
-            block_number,
-            block_hash.0.to_vec(),
-        );
+        let point =
+            pallas::network::miniprotocols::Point::Specific(block_number, block_hash.0.to_vec());
 
         // Create and send the chain event
         let event = ChainEvent::Apply(
             point,
             Record::Substrate(substrate::Record::ParsedBlock(Box::new(parsed_block))),
         );
-        
+
         stage.output.send(event.into()).await.or_panic()?;
         stage.ops_count.inc(1);
         stage.chain_tip.set(block_number as i64);

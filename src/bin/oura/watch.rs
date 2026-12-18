@@ -18,7 +18,7 @@ pub fn run(args: &Args) -> Result<(), Error> {
 
         #[cfg(feature = "btc")]
         WatchCommand::Bitcoin(btc_args) => btc::run(btc_args),
-        
+
         #[cfg(feature = "eth")]
         WatchCommand::Ethereum(eth_args) => eth::run(eth_args),
 

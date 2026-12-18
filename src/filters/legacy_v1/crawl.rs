@@ -1,5 +1,5 @@
 use gasket::framework::{AsWorkError, WorkerError};
-use pallas::ledger::primitives::babbage::MintedDatumOption;
+use pallas::ledger::primitives::babbage::DatumOption;
 use pallas::ledger::traverse::{MultiEraBlock, MultiEraInput, MultiEraOutput, MultiEraTx};
 use pallas::network::miniprotocols::Point;
 
@@ -17,6 +17,7 @@ impl From<pallas::ledger::traverse::Era> for Era {
             pallas::ledger::traverse::Era::Mary => Era::Mary,
             pallas::ledger::traverse::Era::Alonzo => Era::Alonzo,
             pallas::ledger::traverse::Era::Babbage => Era::Babbage,
+            pallas::ledger::traverse::Era::Conway => Era::Conway,
             _ => Era::Unknown,
         }
     }
@@ -66,7 +67,7 @@ impl EventWriter<'_> {
             }
         }
 
-        if let Some(MintedDatumOption::Data(datum)) = &output.datum() {
+        if let Some(DatumOption::Data(datum)) = &output.datum() {
             child.append_from(PlutusDatumRecord::from(&datum.0))?;
         }
 
@@ -74,7 +75,11 @@ impl EventWriter<'_> {
     }
 
     fn crawl_witnesses(&mut self, tx: &MultiEraTx) -> Result<(), WorkerError> {
-        for script in tx.native_scripts() {
+        let native_scripts = tx.multi_era_native_scripts();
+        for script in native_scripts
+            .iter()
+            .filter_map(|x| x.as_alonzo_compatible())
+        {
             self.append_from(self.to_native_witness_record(script))?;
         }
 
@@ -147,7 +152,11 @@ impl EventWriter<'_> {
         self.crawl_metadata(tx)?;
 
         // crawl aux native scripts
-        for script in tx.aux_native_scripts() {
+        let aux_native_scripts = tx.multi_era_aux_native_scripts();
+        for script in aux_native_scripts
+            .iter()
+            .filter_map(|x| x.as_alonzo_compatible())
+        {
             self.append(self.to_aux_native_script_event(script))?;
         }
 
@@ -207,5 +216,18 @@ impl EventWriter<'_> {
 
     pub fn crawl_rollback(&mut self, point: Point) -> Result<(), WorkerError> {
         self.append(point.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conway_blocks_report_their_era() {
+        assert_eq!(
+            Era::from(pallas::ledger::traverse::Era::Conway),
+            Era::Conway
+        );
     }
 }

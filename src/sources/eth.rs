@@ -12,6 +12,7 @@ use tracing::{debug, info};
 
 use crate::framework::*;
 
+#[allow(clippy::type_complexity)]
 pub struct Worker {
     stream: SubscriptionStream<Header>,
     provider: FillProvider<

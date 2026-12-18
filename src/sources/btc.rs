@@ -1,15 +1,14 @@
 use std::time::Duration;
 
+use bitcoind_async_client::{traits::Reader, Client};
+use corepc_types::bitcoin::{Block, BlockHash};
 use gasket::framework::*;
-use serde::{Deserialize};
+use serde::Deserialize;
 use serde_json::Value;
 use tokio::time::sleep;
 use tracing::{debug, info};
-use bitcoind_async_client::{traits::Reader, Client};
-use corepc_types::bitcoin::{Block, BlockHash};
 
 use crate::framework::*;
-
 
 pub struct Worker {
     rpc_client: Client,
@@ -24,8 +23,16 @@ impl gasket::framework::Worker<Stage> for Worker {
 
         // Some RPC clients require authentication, so we provide default values if none are set.
         // Library doesn't support "no-auth" mode, so we provide dummy values which work for public nodes.
-        let user = stage.config.rpc_user.clone().unwrap_or("no-auth".to_string());
-        let password = stage.config.rpc_password.clone().unwrap_or("password".to_string());
+        let user = stage
+            .config
+            .rpc_user
+            .clone()
+            .unwrap_or("no-auth".to_string());
+        let password = stage
+            .config
+            .rpc_password
+            .clone()
+            .unwrap_or("password".to_string());
         let rpc_client = Client::new(stage.config.rpc_url.clone(), user, password, None, None)
             .map_err(|e| {
                 debug!("Failed to create RPC client: {}", e);
@@ -41,7 +48,7 @@ impl gasket::framework::Worker<Stage> for Worker {
         Ok(Self {
             rpc_client,
             rpc_interval: stage.config.rpc_interval.unwrap_or(30), // Default 30 seconds
-            last_block_hash: blockchain_info.best_block_hash
+            last_block_hash: blockchain_info.best_block_hash,
         })
     }
 
@@ -68,14 +75,19 @@ impl gasket::framework::Worker<Stage> for Worker {
 
         // Get Block info
         info!("requesting next block");
-        let block = self.rpc_client.get_block(&self.last_block_hash).await.map_err(|e| {
-            debug!("Failed to fetch block from RPC: {}", e);
-            WorkerError::Panic
-        })?;
+        let block = self
+            .rpc_client
+            .get_block(&self.last_block_hash)
+            .await
+            .map_err(|e| {
+                debug!("Failed to fetch block from RPC: {}", e);
+                WorkerError::Panic
+            })?;
 
-        Ok(WorkSchedule::Unit(serde_json::to_value(&block).unwrap_or(Value::Null)))
+        Ok(WorkSchedule::Unit(
+            serde_json::to_value(&block).unwrap_or(Value::Null),
+        ))
     }
-    
 
     async fn execute(&mut self, json_data: &Value, stage: &mut Stage) -> Result<(), WorkerError> {
         debug!("Processing block info...");
@@ -88,16 +100,20 @@ impl gasket::framework::Worker<Stage> for Worker {
                 WorkerError::Panic
             })?;
 
-            debug!(hash = block_hash.to_string(), height = height,  "new block received");
+            debug!(
+                hash = block_hash.to_string(),
+                height = height,
+                "new block received"
+            );
 
             let event = ChainEvent::Apply(
                 pallas::network::miniprotocols::Point::Specific(
                     height,
-                    hex::decode(block_hash.to_string()).unwrap_or_default()
+                    hex::decode(block_hash.to_string()).unwrap_or_default(),
                 ),
                 Record::Bitcoin(bitcoin::Record::ParsedBlock(Box::new(block))),
             );
-            
+
             stage.output.send(event.into()).await.or_panic()?;
             stage.ops_count.inc(1);
             stage.chain_tip.set(height as i64);

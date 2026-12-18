@@ -49,7 +49,6 @@ pub fn run(args: &Args) -> Result<(), Error> {
         filters: Some(vec![filter]),
         sink,
         intersect,
-        finalize: None,
         chain: Some(chain),
         retries: None,
         cursor: None,
@@ -58,11 +57,10 @@ pub fn run(args: &Args) -> Result<(), Error> {
 
     let daemon = run_daemon(config)?;
 
+    // `block` consumes the daemon and tears the stages down on stop.
     daemon.block();
 
     info!("oura is stopping");
-
-    daemon.teardown();
 
     Ok(())
 }

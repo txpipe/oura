@@ -1,12 +1,10 @@
 use gasket::framework::AsWorkError;
-use pallas::codec::utils::Nullable;
-use pallas::ledger::primitives::conway;
 use serde_json::{json, Value as JsonValue};
 use std::collections::HashMap;
 use std::ops::Deref as _;
 use tracing::warn;
 
-use pallas::ledger::primitives::babbage::{MintedDatumOption, NetworkId};
+use pallas::ledger::primitives::babbage::{DatumOption, NetworkId};
 use pallas::ledger::primitives::{
     alonzo::{
         self as alonzo, Certificate, InstantaneousRewardSource, InstantaneousRewardTarget,
@@ -16,7 +14,7 @@ use pallas::ledger::primitives::{
 };
 use pallas::ledger::traverse::{
     ComputeHash, MultiEraAsset, MultiEraBlock, MultiEraCert, MultiEraInput, MultiEraOutput,
-    MultiEraRedeemer, MultiEraTx, OriginalHash,
+    MultiEraRedeemer, MultiEraRedeemerTag, MultiEraTx, OriginalHash,
 };
 use pallas::network::miniprotocols::Point;
 use pallas::{codec::utils::KeepRaw, crypto::hash::Hash};
@@ -108,18 +106,18 @@ fn relay_to_string(relay: &Relay) -> String {
     match relay {
         Relay::SingleHostAddr(port, ipv4, ipv6) => {
             let ip = match (ipv6, ipv4) {
-                (_, Nullable::Some(x)) => ip_string_from_bytes(x.as_ref()),
-                (Nullable::Some(x), _) => ip_string_from_bytes(x.as_ref()),
+                (_, Some(x)) => ip_string_from_bytes(x.as_ref()),
+                (Some(x), _) => ip_string_from_bytes(x.as_ref()),
                 _ => "".to_string(),
             };
 
             match port {
-                Nullable::Some(port) => format!("{ip}:{port}"),
+                Some(port) => format!("{ip}:{port}"),
                 _ => ip,
             }
         }
         Relay::SingleHostName(port, host) => match port {
-            Nullable::Some(port) => format!("{host}:{port}"),
+            Some(port) => format!("{host}:{port}"),
             _ => host.clone(),
         },
         Relay::MultiHostName(host) => host.clone(),
@@ -154,12 +152,12 @@ impl EventWriter<'_> {
                 .collect::<Vec<_>>()
                 .into(),
             datum_hash: match &output.datum() {
-                Some(MintedDatumOption::Hash(x)) => Some(x.to_string()),
-                Some(MintedDatumOption::Data(x)) => Some(x.original_hash().to_hex()),
+                Some(DatumOption::Hash(x)) => Some(x.to_string()),
+                Some(DatumOption::Data(x)) => Some(x.original_hash().to_hex()),
                 None => None,
             },
             inline_datum: match &output.datum() {
-                Some(MintedDatumOption::Data(x)) => Some(PlutusDatumRecord::from(x.deref())),
+                Some(DatumOption::Data(x)) => Some(PlutusDatumRecord::from(x.deref())),
                 _ => None,
             },
         }
@@ -249,8 +247,9 @@ impl EventWriter<'_> {
                 .into();
 
             record.native_witnesses = tx
-                .native_scripts()
+                .multi_era_native_scripts()
                 .iter()
+                .filter_map(|x| x.as_alonzo_compatible())
                 .map(|x| self.to_native_witness_record(x))
                 .collect::<Vec<_>>()
                 .into();
@@ -412,13 +411,14 @@ impl EventWriter<'_> {
 
     pub fn to_plutus_redeemer_record(&self, redeemer: &MultiEraRedeemer) -> PlutusRedeemerRecord {
         PlutusRedeemerRecord {
-            purpose: match redeemer.tag() {
-                conway::RedeemerTag::Spend => "spend".to_string(),
-                conway::RedeemerTag::Mint => "mint".to_string(),
-                conway::RedeemerTag::Cert => "cert".to_string(),
-                conway::RedeemerTag::Reward => "reward".to_string(),
-                conway::RedeemerTag::Vote => "vote".to_string(),
-                conway::RedeemerTag::Propose => "propose".to_string(),
+            purpose: match redeemer.multi_era_tag() {
+                MultiEraRedeemerTag::Spend => "spend".to_string(),
+                MultiEraRedeemerTag::Mint => "mint".to_string(),
+                MultiEraRedeemerTag::Cert => "cert".to_string(),
+                MultiEraRedeemerTag::Reward => "reward".to_string(),
+                MultiEraRedeemerTag::Vote => "vote".to_string(),
+                MultiEraRedeemerTag::Propose => "propose".to_string(),
+                other => format!("{other:?}").to_lowercase(),
             },
             ex_units_mem: redeemer.ex_units().mem as u32,
             ex_units_steps: redeemer.ex_units().steps,
@@ -492,14 +492,8 @@ impl EventWriter<'_> {
                 reward_account: reward_account.to_hex(),
                 pool_owners: pool_owners.iter().map(|p| p.to_hex()).collect(),
                 relays: relays.iter().map(relay_to_string).collect(),
-                pool_metadata: match pool_metadata {
-                    Nullable::Some(x) => Some(x.url.clone()),
-                    _ => None,
-                },
-                pool_metadata_hash: match pool_metadata {
-                    Nullable::Some(x) => Some(x.hash.clone().to_hex()),
-                    _ => None,
-                },
+                pool_metadata: pool_metadata.as_ref().map(|x| x.url.clone()),
+                pool_metadata_hash: pool_metadata.as_ref().map(|x| x.hash.clone().to_hex()),
             },
             Certificate::PoolRetirement(pool, epoch) => EventData::PoolRetirement {
                 pool: pool.to_hex(),

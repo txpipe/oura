@@ -4,7 +4,7 @@ members = ["cargo:."]
 # Config for 'dist'
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
-cargo-dist-version = "0.29.0"
+cargo-dist-version = "0.34.0"
 # CI backends to support
 ci = "github"
 # The installers to generate for each app
@@ -14,19 +14,22 @@ targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-unknown-
 # Path that installers should place binaries in
 install-path = "CARGO_HOME"
 # The preferred Rust toolchain to use in CI (rustup toolchain syntax)
-rust-toolchain-version = "1.89"
+rust-toolchain-version = "1.95"
 # Whether to install an updater program
-install-updater = true
+install-updater = false
+# Don't run the release dry-run on pull requests; only fire on version tags.
+# (PR validation lives in ci.yml.)
+pr-run-mode = "skip"
 # A GitHub repo to push Homebrew formulas to
 tap = "txpipe/homebrew-tap"
 # Publish jobs to run in CI
-publish-jobs = ["homebrew"]
+publish-jobs = ["homebrew", "./publish-crates"]
 # A namespace to use when publishing this package to the npm registry
 npm-scope = "@txpipe"
 
 [dist.github-custom-runners]
 global = "ubuntu-22.04"
 x86_64-unknown-linux-gnu = "ubuntu-22.04"
-aarch64-apple-darwin = "macos-14"
+aarch64-apple-darwin = "macos-15"
 aarch64-unknown-linux-gnu = "ubuntu-22.04-arm"
 x86_64-pc-windows-msvc = "windows-2022"

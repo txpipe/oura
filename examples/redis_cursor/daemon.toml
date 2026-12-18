@@ -5,7 +5,7 @@ socket_path = "./socket"
 [intersect]
 type = "Origin"
 
-[chain]
+[chain.Cardano]
 type = "preprod"
 
 [cursor]

@@ -2,23 +2,43 @@
 title: Finalize Options
 ---
 
-Advanced options for instructing Oura to stop on a chain point. If you'd like it to only sync a specific section of the chain, you can also instruct oura to stop syncing when it reaches a specific block hash by defining a `[finalize]` config.
+*Finalizing* means telling Oura to stop and exit gracefully once it reaches a given point.
+There is no top-level `[finalize]` block in v3. Finalization is configured through the
+`WorkStats` filter, which passes events through while counting applied blocks and stops the
+pipeline when a condition is met.
 
 ## Configuration
 
-To modify the default behavior the daemon mode uses, a section named `[finalize]` needs to be added to the `daemon.toml` file.
+Add a `WorkStats` filter to your `[[filters]]` chain:
 
 ```toml
-[finalize]
+[[filters]]
+type = "WorkStats"
 until_hash = <BlockHash>
 max_block_slot = <SlotNumber>
+max_block_quantity = <BlockCount>
 ```
+
+- `until_hash` (optional): stop once the block with this hash has been processed.
+- `max_block_slot` (optional): stop once a block at or beyond this slot has been processed.
+- `max_block_quantity` (optional): stop after this many blocks have been processed.
+
+The pipeline stops as soon as **any** configured condition is met.
 
 ## Examples
 
-The following example show how to configure Oura to stop sync on Byron era
+Stop at the end of the Byron era:
 
 ```toml
-[finalize]
+[[filters]]
+type = "WorkStats"
 until_hash = "aa83acbf5904c0edfe4d79b3689d3d00fcfc553cf360fd2229b98d464c28e9de"
+```
+
+Stop after ten blocks:
+
+```toml
+[[filters]]
+type = "WorkStats"
+max_block_quantity = 10
 ```

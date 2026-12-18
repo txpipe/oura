@@ -12,9 +12,9 @@ Since `mainnet`, `testnet`, `preprod` and `preview` are well-known, heavily used
 
 ## Feature
 
-By adding a `[chain]` section in the daemon configuration file, users can provide the information required by Oura to connect to a custom network.
+By adding a `[chain.Cardano]` section in the daemon configuration file, users can provide the information required by Oura to connect to a custom network.
 
-The `[chain]` section has the following propoerties:
+The `[chain.Cardano]` section has the following properties:
 
 | Name                 | DataType | Description                                                   |
 | :------------------- | :------- | :------------------------------------------------------------ |
@@ -38,7 +38,7 @@ The `[chain]` section has the following propoerties:
 This example configuration shows the values for mainnet. Since testnet values are hardcoded as part of Oura's release, users are not required to input these exact values anywhere, but it serves as a good example of what the configuration looks like.
 
 ```toml
-[chain]
+[chain.Cardano]
 type = "custom"
 magic = 764824073
 byron_epoch_length  = 432000

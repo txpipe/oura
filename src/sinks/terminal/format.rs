@@ -103,29 +103,25 @@ impl LogLine {
                     log.max_width = max_width;
 
                     let height = block.header.number;
-                    let hash = hex::encode(block.header.hash.to_vec());
+                    let hash = hex::encode(block.header.hash);
                     let tx_count = block.transactions.len();
                     let timestamp = block.header.timestamp;
                     let size = block.header.size();
 
                     log.content = format!(
                         "{{ height: {}, hash: {}, size: {}, tx_count: {}, timestamp: {} }}",
-                        height,
-                        hash,
-                        size,
-                        tx_count,
-                        timestamp,
+                        height, hash, size, tx_count, timestamp,
                     );
-                    log.block_num = Some(height as u64);
+                    log.block_num = Some(height);
 
                     log
-                },
+                }
                 _ => {
                     let mut log = LogLine::new("RECORD", Color::Magenta);
                     log.max_width = max_width;
                     log.content = "Other Ethereum record type".to_string();
                     log
-                },
+                }
             },
             #[cfg(feature = "btc")]
             Record::Bitcoin(record) => match record {
@@ -141,16 +137,12 @@ impl LogLine {
 
                     log.content = format!(
                         "{{ height: {}, hash: {}, size: {}, tx_count: {}, timestamp: {} }}",
-                        height,
-                        hash,
-                        size,
-                        tx_count,
-                        timestamp,
+                        height, hash, size, tx_count, timestamp,
                     );
-                    log.block_num = Some(height as u64);
+                    log.block_num = Some(height);
 
                     log
-                },
+                }
                 _ => {
                     let mut log = LogLine::new("RECORD", Color::Magenta);
                     log.max_width = max_width;
@@ -170,11 +162,9 @@ impl LogLine {
 
                     log.content = format!(
                         "{{ height: {}, hash: {}, tx_count: {} }}",
-                        height,
-                        hash,
-                        tx_count,
+                        height, hash, tx_count,
                     );
-                    log.block_num = Some(height as u64);
+                    log.block_num = Some(height);
 
                     log
                 }

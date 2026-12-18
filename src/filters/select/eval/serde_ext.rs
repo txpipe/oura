@@ -1,4 +1,3 @@
-use bech32::FromBase32;
 use serde::de::{DeserializeOwned, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::marker::PhantomData;
@@ -99,10 +98,32 @@ pub trait FromBech32: Sized {
     fn from_bech32_parts(hrp: &str, content: Vec<u8>) -> Option<Self>;
 
     fn from_bech32(s: &str) -> anyhow::Result<Self> {
-        let (hrp, content, _) = bech32::decode(s)?;
-        let content = Vec::<u8>::from_base32(&content)?;
+        let (hrp, content) = bech32::decode(s)?;
 
-        Self::from_bech32_parts(&hrp, content)
+        Self::from_bech32_parts(hrp.as_str(), content)
             .ok_or_else(|| anyhow::anyhow!("bech32 hrp '{}' is not compatible for this type", hrp))
+    }
+}
+
+/// Serde serialization/deserialization helpers for regex patterns.
+pub mod regex_pattern {
+    use regex::Regex;
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    /// Serializes a Regex as its string representation.
+    pub fn serialize<S>(regex: &Regex, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(regex.as_str())
+    }
+
+    /// Deserializes a string into a Regex.
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<Regex, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let s = String::deserialize(deserializer)?;
+        Regex::new(&s).map_err(serde::de::Error::custom)
     }
 }
